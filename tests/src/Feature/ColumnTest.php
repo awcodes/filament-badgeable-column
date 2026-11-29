@@ -26,3 +26,16 @@ it('renders the column prefix and suffix alongside badges', function () {
         ->assertSee('('.mb_strlen($post->title).' chars)')
         ->assertSee('badgeable-column-badge');
 });
+
+it('renders a badge only for the records it is visible on', function () {
+    Post::factory()->create(['is_published' => false]);
+
+    livewire(PostsTable::class)
+        ->assertSee('badgeable-column-badge')
+        ->assertDontSee('Published badge');
+
+    Post::factory()->create(['is_published' => true]);
+
+    livewire(PostsTable::class)
+        ->assertSee('Published badge');
+});
