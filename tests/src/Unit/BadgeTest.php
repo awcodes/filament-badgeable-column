@@ -77,3 +77,31 @@ it('has correct font weight', function (string | Closure | FontWeight $family) {
     fn () => 'medium',
     FontWeight::Black,
 ]);
+
+it('is visible by default', function () {
+    expect($this->component)
+        ->isHidden()->toBeFalse()
+        ->isVisible()->toBeTrue();
+});
+
+it('can be hidden', function (bool | Closure $condition) {
+    $this->component->hidden($condition);
+
+    expect($this->component)
+        ->isHidden()->toBeTrue()
+        ->isVisible()->toBeFalse();
+})->with([
+    true,
+    fn () => true,
+]);
+
+it('can be made not visible', function (bool | Closure $condition) {
+    $this->component->visible($condition);
+
+    expect($this->component)
+        ->isHidden()->toBeTrue()
+        ->isVisible()->toBeFalse();
+})->with([
+    false,
+    fn () => false,
+]);

@@ -41,6 +41,10 @@ class PostsTable extends Component implements HasActions, HasSchemas, Tables\Con
                     ->suffixBadges([
                         Badge::make('status')
                             ->color('primary'),
+                        Badge::make('published')
+                            ->label('Published badge')
+                            ->color('success')
+                            ->visible(fn (Post $record): bool => (bool) $record->is_published),
                     ]),
                 Tables\Columns\TextColumn::make('content')
                     ->words(10)
