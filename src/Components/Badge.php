@@ -86,6 +86,19 @@ class Badge extends ViewComponent
         return $this->column->getRecord();
     }
 
+    /**
+     * A badge is not a table column, so it has no column layout to defer to.
+     * Filament's column trait consults one via `getLayout()` since 4.17.1 / 5.12.1.
+     */
+    public function isHidden(): bool
+    {
+        if ($this->evaluate($this->isHidden)) {
+            return true;
+        }
+
+        return ! $this->evaluate($this->isVisible);
+    }
+
     public function shouldBePill(): bool
     {
         return (bool) $this->evaluate($this->shouldBePill);
