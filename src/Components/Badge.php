@@ -12,25 +12,33 @@ use Filament\Support\Concerns\HasFontFamily;
 use Filament\Support\Concerns\HasWeight;
 use Filament\Support\Enums\Size;
 use Filament\Tables\Columns\Column;
-use Filament\Tables\Columns\Concerns\CanBeHidden;
-use Filament\Tables\Columns\Concerns\HasLabel;
-use Filament\Tables\Columns\Concerns\HasName;
-use Filament\Tables\Columns\Concerns\HasRecord;
+use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Database\Eloquent\Model;
 
+/**
+ * A badge is rendered by a column or an entry, but it is neither. It owns its
+ * name, label and visibility instead of borrowing Filament's table column
+ * concerns, which are free to rely on methods only a column has.
+ */
 class Badge extends ViewComponent
 {
-    use CanBeHidden;
     use HasColor;
     use HasFontFamily;
-    use HasLabel;
-    use HasName;
-    use HasRecord;
     use HasWeight;
 
     protected string $view = 'badgeable-column::components.badge';
 
     protected Column | Entry $column;
+
+    protected string $name;
+
+    protected string | Htmlable | Closure | null $label = null;
+
+    protected bool $shouldTranslateLabel = false;
+
+    protected bool | Closure $isHidden = false;
+
+    protected bool | Closure $isVisible = true;
 
     protected bool | Closure | null $shouldBePill = true;
 
@@ -47,6 +55,41 @@ class Badge extends ViewComponent
         $static->configure();
 
         return $static;
+    }
+
+    public function name(string $name): static
+    {
+        $this->name = $name;
+
+        return $this;
+    }
+
+    public function label(string | Htmlable | Closure | null $label): static
+    {
+        $this->label = $label;
+
+        return $this;
+    }
+
+    public function translateLabel(bool $shouldTranslateLabel = true): static
+    {
+        $this->shouldTranslateLabel = $shouldTranslateLabel;
+
+        return $this;
+    }
+
+    public function hidden(bool | Closure $condition = true): static
+    {
+        $this->isHidden = $condition;
+
+        return $this;
+    }
+
+    public function visible(bool | Closure $condition = true): static
+    {
+        $this->isVisible = $condition;
+
+        return $this;
     }
 
     public function isPill(bool | Closure | null $condition): static
@@ -70,6 +113,23 @@ class Badge extends ViewComponent
         return $this;
     }
 
+    public function getName(): string
+    {
+        return $this->name;
+    }
+
+    public function getLabel(): string | Htmlable
+    {
+        $label = $this->evaluate($this->label) ?? (string) str($this->getName())
+            ->beforeLast('.')
+            ->afterLast('.')
+            ->kebab()
+            ->replace(['-', '_'], ' ')
+            ->ucfirst();
+
+        return $this->shouldTranslateLabel ? __($label) : $label;
+    }
+
     public function getSize(): Size | string | null
     {
         $size = $this->evaluate($this->size);
@@ -81,15 +141,14 @@ class Badge extends ViewComponent
         return Size::tryFrom($size) ?? $size;
     }
 
-    public function getRecord(): ?Model
+    /**
+     * @return Model | array<string, mixed> | null
+     */
+    public function getRecord(): Model | array | null
     {
         return $this->column->getRecord();
     }
 
-    /**
-     * A badge is not a table column, so it has no column layout to defer to.
-     * Filament's column trait consults one via `getLayout()` since 4.17.1 / 5.12.1.
-     */
     public function isHidden(): bool
     {
         if ($this->evaluate($this->isHidden)) {
@@ -97,6 +156,11 @@ class Badge extends ViewComponent
         }
 
         return ! $this->evaluate($this->isVisible);
+    }
+
+    public function isVisible(): bool
+    {
+        return ! $this->isHidden();
     }
 
     public function shouldBePill(): bool

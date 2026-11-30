@@ -11,6 +11,7 @@ use Filament\Schemas\Concerns\InteractsWithSchemas;
 use Filament\Schemas\Contracts\HasSchemas;
 use Filament\Schemas\Schema;
 use Livewire\Component;
+use Workbench\App\Models\Post;
 
 class InfolistPage extends Component implements HasSchemas
 {
@@ -42,6 +43,10 @@ class InfolistPage extends Component implements HasSchemas
                     ->suffixBadges([
                         Badge::make('status')
                             ->color('primary'),
+                        Badge::make('published')
+                            ->label('Published badge')
+                            ->color('success')
+                            ->visible(fn (Post $record): bool => (bool) $record->is_published),
                     ]),
             ]);
     }
