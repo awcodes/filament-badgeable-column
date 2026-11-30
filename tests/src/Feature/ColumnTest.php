@@ -11,7 +11,7 @@ use function Pest\Livewire\livewire;
 uses(TestCase::class);
 
 it('can render column', function () {
-    Post::factory()->create();
+    Post::factory()->create(['is_published' => true]);
 
     livewire(PostsTable::class)
         ->assertCanRenderTableColumn('title')
@@ -19,7 +19,7 @@ it('can render column', function () {
 });
 
 it('keeps badge groups from shrinking below their content width', function () {
-    Post::factory()->create();
+    Post::factory()->create(['is_published' => true]);
 
     // Filament's badges truncate their labels, so without a minimum width a squeezed table clips them.
     livewire(PostsTable::class)
@@ -28,7 +28,7 @@ it('keeps badge groups from shrinking below their content width', function () {
 });
 
 it('renders the column prefix and suffix alongside badges', function () {
-    $post = Post::factory()->create();
+    $post = Post::factory()->create(['is_published' => true]);
 
     livewire(PostsTable::class)
         ->assertSee('Post:')
@@ -45,6 +45,7 @@ it('renders a badge only for the records it is visible on', function () {
 
     Post::factory()->create(['is_published' => true]);
 
-    livewire(PostsTable::class)
-        ->assertSee('Published badge');
+    $html = livewire(PostsTable::class)->html();
+
+    expect(substr_count($html, 'Published badge'))->toBe(1);
 });
